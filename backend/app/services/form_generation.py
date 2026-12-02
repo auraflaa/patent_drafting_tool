@@ -193,16 +193,21 @@ def generate_form_set(
     # page counts stay manual until the review UI supplies them.
     context["drawing_count"] = str(len(figures))
     results = []
-    fallbacks = list(profile.get("party_fallbacks") or [])
     for code in wanted:
         results.append(
-            _render_one(patent_id, user, batch_id, code, context, figures, fallbacks)
+            _render_one(patent_id, user, batch_id, code, context, figures)
         )
     try:
         _record_set(patent_id, batch_id)
     except Exception:  # noqa: BLE001 - the set row is bookkeeping, not output
         logger.warning("form_set_record_failed", extra={"batch_id": batch_id})
-    return {"batch_id": batch_id, "results": results}
+    # Draft assumptions belong to the whole set, not to each rendered form:
+    # repeating them per result turned one substitution into five warnings.
+    return {
+        "batch_id": batch_id,
+        "warnings": list(profile.get("party_fallbacks") or []),
+        "results": results,
+    }
 
 
 def _render_one(
@@ -212,7 +217,6 @@ def _render_one(
     code: str,
     context: dict,
     figures: list[dict],
-    fallback_warnings: list[str] | None = None,
 ) -> dict:
     job = create_doc(
         "document_jobs",
@@ -242,16 +246,13 @@ def _render_one(
                 "completed_at": now_iso(),
             },
         )
-        warnings = list(report["warnings"])
-        # Party defaulting is a visible draft assumption, not silent data.
-        warnings.extend(fallback_warnings or [])
         return {
             "form_code": code,
             "status": "Completed",
             "job_id": job["id"],
             "figures_embedded": report["figures_embedded"],
             "figures_omitted": report["figures_omitted"],
-            "warnings": warnings,
+            "warnings": list(report["warnings"]),
             "error": None,
         }
     except Exception as exc:  # noqa: BLE001 - one form never fails the set
@@ -415,6 +416,9 @@ def form_status(patent_id: str) -> dict:
         )
     return {
         "forms": cards,
+        # Persistent draft assumptions: the applicant substitution must stay
+        # visible after the generate response is gone.
+        "warnings": list(profile.get("party_fallbacks") or []),
         "usable_figure_count": usable,
         "missing_sketch_warning": usable == 0,
         "finalized_at": (form_set or {}).get("finalized_at"),

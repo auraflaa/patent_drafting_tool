@@ -463,8 +463,12 @@ def test_generate_succeeds_without_applicant_and_warns(monkeypatch):
 
     assert len(result["results"]) == 5
     assert all(row["status"] == "Completed" for row in result["results"])
+    # One replacement is one assumption: reported once for the set, never
+    # repeated on every form.
+    assert len(result["warnings"]) == 1
+    assert "applicant defaulted" in result["warnings"][0]
     for row in result["results"]:
-        assert any("applicant defaulted" in warning for warning in row["warnings"])
+        assert not any("applicant defaulted" in warning for warning in row["warnings"])
 
 
 def test_no_parties_at_all_stays_fail_closed(monkeypatch):

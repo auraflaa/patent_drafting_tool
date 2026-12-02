@@ -412,6 +412,9 @@ export interface FormCardOut {
 
 export interface FormsStatusOut {
   forms: FormCardOut[];
+  /** Draft assumptions that outlive one generate response (e.g. applicant
+   * defaulted from the first inventor). Rendered as amber notices. */
+  warnings: string[];
   usable_figure_count: number;
   missing_sketch_warning: boolean;
   finalized_at: string | null;
@@ -430,6 +433,8 @@ export interface FormGenerateResultOut {
 
 export interface FormsGenerateOut {
   batch_id: string;
+  /** Set-level draft assumptions, reported once instead of per form. */
+  warnings: string[];
   results: FormGenerateResultOut[];
 }
 

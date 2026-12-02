@@ -245,12 +245,23 @@ def render_form(
 
 
 def _blank_warnings(spec: FormSpec, context: dict) -> list[str]:
+    """Only blanks that need a decision.
+
+    Optional slots — the agent block, fee-table counts — are legitimately
+    empty on an unsigned draft (a pro se applicant has no agent), so naming
+    every one of them made a normal draft read like a broken form. A partially
+    configured agent block is still flagged because that is a real mistake.
+    """
     warnings = []
-    for key in spec.optional:
-        if not str(context.get(key) or "").strip():
-            warnings.append(f"{key} is blank")
-    if not str(context.get("prior_art") or "").strip() and spec.code == "FORM2":
+    if spec.code == "FORM2" and not str(context.get("prior_art") or "").strip():
         warnings.append("prior_art is blank: the section renders empty")
+    agent_keys = [key for key in form_specs.AGENT_FIELDS if key in spec.optional]
+    if any(str(context.get(key) or "").strip() for key in agent_keys):
+        missing = [
+            key for key in agent_keys if not str(context.get(key) or "").strip()
+        ]
+        if missing:
+            warnings.append("agent details incomplete: " + ", ".join(missing))
     return warnings
 
 

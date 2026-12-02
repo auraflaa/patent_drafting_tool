@@ -257,6 +257,31 @@ def test_missing_required_values_fail_closed(context) -> None:
     assert "title_keyword" in str(exc.value)
 
 
+def test_blank_agent_and_counts_are_not_warnings(context) -> None:
+    """A pro se draft legitimately has no agent and no fee-table counts."""
+    thin = {key: value for key, value in context.items()}
+    for key in form_specs.COUNT_KEYS:
+        thin[key] = ""
+    _, report = forms.render_form("FORM1", thin)
+    assert report["warnings"] == []
+    _, report = forms.render_form("FORM3", thin)
+    assert report["warnings"] == []
+
+
+def test_partial_agent_configuration_is_flagged(context) -> None:
+    partial = {**context, "agent_name": "A. Agent"}
+    _, report = forms.render_form("FORM3", partial)
+    assert any(
+        "agent details incomplete" in warning and "agent_inpa" in warning
+        for warning in report["warnings"]
+    )
+
+
+def test_form2_blank_prior_art_is_the_only_warning(context) -> None:
+    _, report = forms.render_form("FORM2", {**context, "prior_art": ""})
+    assert report["warnings"] == ["prior_art is blank: the section renders empty"]
+
+
 def test_caller_counts_cannot_override_authoritative_values(profile) -> None:
     questionnaire = dict(profile["questionnaire"])
     context = forms.build_context(

@@ -182,6 +182,12 @@ export function FormsPanel({
     );
   }
 
+  // Status carries the persistent assumptions; generation adds form-specific
+  // notes. Merge so one substitution never appears twice.
+  const shownNotices = Array.from(
+    new Set([...(status.warnings ?? []), ...notices]),
+  );
+
   return (
     <div className="mt-8">
       <h3 className="mb-3 text-sm font-semibold text-slate-700">Statutory Forms</h3>
@@ -194,12 +200,12 @@ export function FormsPanel({
           {error}
         </div>
       )}
-      {notices.length > 0 && (
+      {shownNotices.length > 0 && (
         <div
           role="status"
           className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700"
         >
-          {notices.map((n) => (
+          {shownNotices.map((n) => (
             <p key={n}>{n}</p>
           ))}
         </div>

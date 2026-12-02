@@ -47,7 +47,7 @@ def _inventor_variables_with_country() -> tuple[str, ...]:
     return tuple(variables)
 
 
-_AGENT = (
+AGENT_FIELDS = (
     "agent_name",
     "agent_inpa",
     "agent_mobile",
@@ -82,7 +82,7 @@ FORM1 = FormSpec(
         "generated_date",
         "inventor1_name",
     ),
-    optional=_AGENT + _COUNTS + ("applicant_country",) + _inventor_variables_with_country(),
+    optional=AGENT_FIELDS + _COUNTS + ("applicant_country",) + _inventor_variables_with_country(),
     supports_figures=False,
 )
 
@@ -134,7 +134,7 @@ FORM3 = FormSpec(
         "applicant_address",
         "generated_date",
     ),
-    optional=_AGENT,
+    optional=AGENT_FIELDS,
     supports_figures=False,
 )
 
@@ -148,7 +148,7 @@ FORM5 = FormSpec(
         "generated_date",
         "inventor1_name",
     ),
-    optional=_AGENT + _APPLICANT + _inventor_variables(),
+    optional=AGENT_FIELDS + _APPLICANT + _inventor_variables(),
     supports_figures=False,
 )
 
